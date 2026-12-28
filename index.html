@@ -155,8 +155,8 @@ svg { display: block; }
 .ach .d { display: block; font-size: 15px; line-height: 1.3; }
 
 /* shop */
-.pals { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-.pal { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 4px solid var(--ink); background: var(--bg); min-width: 0; }
+.pals { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: stretch; }
+.pal { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 4px solid var(--ink); background: var(--bg); min-width: 0; min-height: 190px; }
 .pal.on { background: var(--hi); color: var(--on-hi); }
 .pal .sw { display: flex; height: 36px; border: 3px solid var(--ink); }
 .pal .sw i { flex: 1; }
@@ -164,6 +164,8 @@ svg { display: block; }
 .pal .cost { font-size: 16px; }
 .btn:disabled { opacity: .7; cursor: default; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .gauge .fill { transition: none; } }
+@media (max-width: 760px) { .pals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .pal { min-height: 180px; padding: 13px; } }
+@media (max-width: 430px) { .pals { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .side { align-items: flex-start; } }
 
 /* save */
@@ -767,7 +769,7 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
       <div class="patch-list">
         <div class="patch-block"><h3>정식 출시 준비 업데이트</h3><p>주유소 아케이드의 이벤트와 메뉴 구성을 정리했습니다.</p></div>
         <div class="patch-block"><h3>이벤트 개편</h3><ul><li>크리스마스 이벤트와 전용 상점, 눈송이 재화를 제거했습니다.</li><li>새해 이벤트를 추가했습니다. 1월 1일부터 1월 14일까지 진행됩니다.</li><li>정식 출시 기념 이벤트를 추가했습니다. 상시 미션을 완료해 보상을 받을 수 있어요.</li></ul></div>
-        <div class="patch-block"><h3>실험실</h3><ul><li>컨베이어 벨트, 교통 정리, 회로 타일 퍼즐, 컬러 블록, 수학 금고를 실제 플레이할 수 있게 추가했습니다.</li><li>컨베이어 속도 보너스, 교차로 차량 신호, 타일 회전 퍼즐, 블록 제거, 방정식 금고를 구현했습니다.</li></ul></div>
+        <div class="patch-block"><h3>실험실</h3><ul><li>컨베이어 벨트와 수학 금고를 추가했습니다.</li><li>컨베이어 벨트에서 종이·금속·플라스틱 물건을 분류하고, 빠르고 정확하게 분류할수록 더 높은 점수를 얻을 수 있습니다.</li><li>수학 금고에서 수학식을 풀어 세 자리 암호를 찾을 수 있습니다.</li><li>컨베이어 벨트 시작 전 그림 튜토리얼을 표시하며, 설정에서 자동 표시를 끌 수 있습니다.</li></ul></div>
         <div class="patch-block"><h3>편의성</h3><ul><li>상단 메뉴에서 상점과 패치 노트, 설정으로 바로 이동할 수 있습니다.</li><li>디스코드 바로가기를 추가했습니다.</li><li>원본 Do Hyeon과 Press Start 2P 글꼴 설정을 유지하고 픽셀 모서리 스타일을 복구했습니다.</li><li>새해 한정 테마 6종과 게임별 스킨 2종씩을 이벤트 상점에 추가했습니다.</li><li>정식 출시 특별 테마에 주유구에서 탱크로 기름이 차오르는 반복 애니메이션을 넣었습니다.</li></ul></div>
       </div>
       <p class="msg">주유소 아케이드 업데이트 기록</p>
@@ -779,6 +781,7 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
         <label class="settings-row"><span><b>글자 크기</b><small>메뉴와 안내 문구의 크기를 조절합니다.</small></span><select id="set-text"><option value="normal">기본</option><option value="large">크게</option></select></label>
         <label class="settings-row"><span><b>움직임 효과</b><small>깜빡임과 화면 전환 효과를 줄입니다.</small></span><input id="set-motion" type="checkbox"></label>
         <label class="settings-row"><span><b>조작 안내 표시</b><small>게임 화면 아래의 키보드·터치 안내를 표시합니다.</small></span><input id="set-hints" type="checkbox" checked></label>
+        <label class="settings-row"><span><b>컨베이어 튜토리얼 표시</b><small>게임 시작 전에 5초 동안 그림 설명을 보여줍니다.</small></span><input id="set-conveyor-tutorial" type="checkbox" checked></label>
       </div>
       <p class="settings-note">설정은 이 브라우저에 저장됩니다. 게임 기록과 재화에는 영향을 주지 않아요.</p>
       <p class="msg" id="settings-msg" role="status" aria-live="polite"></p>
@@ -5364,8 +5367,8 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
   var patchPage = { show: function () {}, stop: function () {} };
 
   var settingsPage = (function () {
-    var theme = $('set-theme'), textSize = $('set-text'), motion = $('set-motion'), hints = $('set-hints'), msg = $('settings-msg');
-    var prefs = { theme: 'system', text: 'normal', motion: false, hints: true };
+    var theme = $('set-theme'), textSize = $('set-text'), motion = $('set-motion'), hints = $('set-hints'), conveyorTutorial = $('set-conveyor-tutorial'), msg = $('settings-msg');
+    var prefs = { theme: 'system', text: 'normal', motion: false, hints: true, conveyorTutorial: true };
     try { var saved = JSON.parse(localStorage.getItem('jy-settings') || 'null'); if (saved && typeof saved === 'object') Object.keys(prefs).forEach(function (k) { if (saved[k] !== undefined) prefs[k] = saved[k]; }); } catch (e) {}
     function apply() {
       if (prefs.theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
@@ -5377,11 +5380,12 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
       try { localStorage.setItem('jy-settings', JSON.stringify(prefs)); } catch (e) {}
       applyPal(wallet.pal);
     }
-    function sync() { theme.value = prefs.theme; textSize.value = prefs.text; motion.checked = !!prefs.motion; hints.checked = !!prefs.hints; }
+    function sync() { theme.value = prefs.theme; textSize.value = prefs.text; motion.checked = !!prefs.motion; hints.checked = !!prefs.hints; conveyorTutorial.checked = prefs.conveyorTutorial !== false; }
     theme.addEventListener('change', function () { prefs.theme = theme.value; apply(); msg.textContent = '화면 테마를 변경했어요.'; });
     textSize.addEventListener('change', function () { prefs.text = textSize.value; apply(); msg.textContent = '글자 크기를 변경했어요.'; });
     motion.addEventListener('change', function () { prefs.motion = motion.checked; apply(); msg.textContent = '움직임 효과 설정을 저장했어요.'; });
     hints.addEventListener('change', function () { prefs.hints = hints.checked; apply(); msg.textContent = '조작 안내 표시 설정을 저장했어요.'; });
+    conveyorTutorial.addEventListener('change', function () { prefs.conveyorTutorial = conveyorTutorial.checked; apply(); msg.textContent = conveyorTutorial.checked ? '컨베이어 튜토리얼을 표시하도록 설정했어요.' : '컨베이어 튜토리얼을 건너뛰도록 설정했어요.'; });
     sync(); apply();
     return { show: function () { sync(); msg.textContent = ''; }, stop: function () {} };
   })();
@@ -5394,7 +5398,7 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
   var labPage = (function () {
     var canvas = $('lab-canvas'), ctx = canvas.getContext('2d'), actions = $('lab-actions'), msg = $('lab-msg');
     var scoreEl = $('lab-score'), timeEl = $('lab-time'), extraEl = $('lab-extra'), titleEl = $('lab-preview-title'), detailEl = $('lab-detail');
-    var raf = 0, last = 0, state = null, running = false, roundTimer = 0, selectedCell = -1, lastFrame = 0;
+    var raf = 0, last = 0, state = null, running = false, roundTimer = 0, selectedCell = -1, lastFrame = 0, tutorialTimer = 0, tutorialCountdown = 0;
     var C = { bg:'#10251f', panel:'#19372d', tile:'#284c3c', line:'#729b62', hi:'#d5b64b', ink:'#0a1713', light:'#e2e8c9', red:'#bd5a45', blue:'#5687a7', purple:'#9172bb' };
     function text(t,x,y,size,color,align) { ctx.fillStyle=color||C.light; ctx.font=size+'px "Do Hyeon",sans-serif'; ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillText(String(t),x,y); }
     function rect(x,y,w,h,c) { ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); }
@@ -5413,13 +5417,12 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
       rect(24,95,592,110,'#394a43'); border(24,95,592,110,'#07130f',6);
       for(var x=32;x<610;x+=34){rect(x+state.offset,183,18,7,'#92a48b');}
       rect(24,212,592,7,C.ink);
-      var names=['종이 상자','금속 캔','플라스틱 병'], colors=['#c59d58','#95a6ac','#5a9b88'];
+      var colors=['#c59d58','#95a6ac','#5a9b88'];
       var item=state.item;
       rect(item.x-23,117,46,46,C.ink); rect(item.x-19,121,38,38,colors[item.type]);
       if(item.type===0){rect(item.x-10,121,4,38,'#f0d8a0');rect(item.x-19,135,38,4,'#f0d8a0');}
       if(item.type===1){rect(item.x-9,124,18,4,'#e5eff0');rect(item.x-9,152,18,4,'#e5eff0');}
       if(item.type===2){rect(item.x-7,116,14,7,'#b5dbc5');rect(item.x-12,151,24,5,'#d6f0df');}
-      text(names[item.type],item.x,91,17,C.light);
       rect(507,83,5,130,C.hi); text('분류선',550,74,14,C.hi);
       for(var i=0;i<3;i++){rect(45+i*190,259,150,58,'#284b3a');border(45+i*190,259,150,58,C.ink,4);rect(59+i*190,270,122,30,colors[i]);text(['A · 종이','S · 금속','D · 플라스틱'][i],120+i*190,284,18,C.ink);}
       text('속도 '+state.speed.toFixed(1)+'x  /  연속 '+state.combo,320,337,17,C.hi);
@@ -5427,6 +5430,28 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
     }
     function newConveyorItem(){state.item={x:50,type:Math.floor(Math.random()*3),born:performance.now()};}
     function sortConveyor(type){ if(!state||!state.running||selectedLab!=='conveyor')return; var it=state.item; if(type===it.type){var reaction=performance.now()-it.born;var quick=Math.max(1,6-reaction/550);var gain=Math.round(12*state.speed*quick);state.score+=gain;state.combo++;state.speed=Math.min(3.8,1+state.score/220);state.extra='+'+gain+'점';newConveyorItem();msg.textContent='정확해요. 반응이 빠를수록 점수가 높아져요.';}else{state.misses++;state.combo=0;state.extra='실수 '+state.misses+'/5';newConveyorItem();msg.textContent='분류가 틀렸어요.';if(state.misses>=5)finish('실수 5회. 최종 점수 '+state.score+'점');}drawConveyor();}
+    function drawConveyorTutorial(seconds){
+      base('HOW TO SORT');
+      text('물건의 모양을 보고 재질을 판단하세요',320,67,23,C.hi);
+      var cards=[{x:45,c:'#c59d58',title:'종이',sub:'상자 모양',key:'A'},{x:238,c:'#95a6ac',title:'금속',sub:'캔 모양',key:'S'},{x:431,c:'#5a9b88',title:'플라스틱',sub:'병 모양',key:'D'}];
+      cards.forEach(function(v,i){
+        rect(v.x,105,164,145,C.panel);border(v.x,105,164,145,C.hi,4);
+        rect(v.x+51,130,62,62,C.ink);rect(v.x+56,135,52,52,v.c);
+        if(i===0){rect(v.x+77,135,5,52,'#f0d8a0');rect(v.x+56,157,52,5,'#f0d8a0');}
+        if(i===1){rect(v.x+70,138,24,5,'#e5eff0');rect(v.x+70,179,24,5,'#e5eff0');}
+        if(i===2){rect(v.x+76,126,12,10,'#b5dbc5');rect(v.x+67,177,30,8,'#d6f0df');}
+        text(v.title,v.x+82,211,22,C.light);text(v.sub,v.x+82,234,15,C.light);
+        rect(v.x+61,263,42,36,C.hi);border(v.x+61,263,42,36,C.ink,3);text(v.key,v.x+82,281,20,C.ink);
+      });
+      text('정답 버튼을 누르세요 · 빠르게 맞히면 추가 점수!',320,326,18,C.light);
+      text('게임 시작까지 '+seconds+'초',320,350,15,C.hi);
+    }
+    function conveyorTutorialEnabled(){try{var q=JSON.parse(localStorage.getItem('jy-settings')||'{}');return q.conveyorTutorial!==false;}catch(e){return true;}}
+    function launchConveyor(){
+      if(!state||selectedLab!=='conveyor')return;
+      state.running=true;state.started=performance.now();state.item.born=state.started;startBase();raf=requestAnimationFrame(frameConveyor);
+      $('lab-start').textContent='진행 중';msg.textContent='물건의 재질을 판단해 알맞은 버튼을 누르세요.';
+    }
     function frameConveyor(now){ if(!running||selectedLab!=='conveyor')return;var dt=Math.min(40,now-(last||now));last=now;state.time=Math.max(0,60-(now-state.started)/1000);state.offset=(state.offset+dt*0.12*state.speed)%34;state.item.x+=dt*0.15*state.speed;if(state.item.x>510){state.misses++;state.combo=0;newConveyorItem();msg.textContent='분류하지 못했어요.';}if(state.misses>=5||state.time<=0){finish('종료 · 최종 점수 '+state.score+'점');return;}drawConveyor();raf=requestAnimationFrame(frameConveyor);}
 
     function drawTraffic(){
@@ -5492,21 +5517,24 @@ body.launch-flow-active .oil-theme-backdrop{display:block;}
 
     function show() { var g=LAB_GAMES.filter(function(v){return v.id===selectedLab;})[0]||LAB_GAMES[0];titleEl.textContent=g.name;detailEl.textContent=g.detail;renderTabs();reset(); }
     function renderTabs(){var el=$('lab-tabs');el.innerHTML='';LAB_GAMES.forEach(function(g){var b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=g.name;b.setAttribute('aria-pressed',g.id===selectedLab?'true':'false');b.addEventListener('click',function(){selectedLab=g.id;show();});el.appendChild(b);});}
-    function reset(){stopLoop();state=null;msg.textContent='시작을 누르면 게임이 시작돼요.';actions.innerHTML='';scoreEl.textContent='0';timeEl.textContent='--';extraEl.textContent='준비';
+    function reset(){stopLoop();if(tutorialTimer){clearInterval(tutorialTimer);tutorialTimer=0;}tutorialCountdown=0;state=null;msg.textContent='시작을 누르면 게임이 시작돼요.';actions.innerHTML='';scoreEl.textContent='0';timeEl.textContent='--';extraEl.textContent='준비';
       if(selectedLab==='conveyor'){state={score:0,time:60,extra:'실수 0/5',speed:1,combo:0,misses:0,offset:0,item:{x:50,type:0,born:0},running:false};setActions([{label:'A · 종이',run:function(){sortConveyor(0);}},{label:'S · 금속',run:function(){sortConveyor(1);}},{label:'D · 플라스틱',run:function(){sortConveyor(2);}}]);drawConveyor();}
       else if(selectedLab==='safe'){state=newSafe();state.running=false;makeSafeControls();drawSafe();}
       $('lab-start').textContent='시작';
     }
-    function begin(){ if(state&&state.running)return;msg.textContent='';var now=performance.now();
-      if(selectedLab==='conveyor'){state.running=true;state.started=now;state.item.born=now;startBase();raf=requestAnimationFrame(frameConveyor);}
-      else if(selectedLab==='safe'){state=newSafe();state.running=true;state.started=now;makeSafeControls();drawSafe();}
-      $('lab-start').textContent='진행 중';
+    function begin(){ if(state&&state.running||tutorialTimer)return;msg.textContent='';var now=performance.now();
+      if(selectedLab==='conveyor'){
+        if(conveyorTutorialEnabled()){
+          tutorialCountdown=5;drawConveyorTutorial(tutorialCountdown);$('lab-start').textContent='튜토리얼 중';msg.textContent='그림 설명을 확인하세요. 5초 후 자동으로 시작합니다.';
+          tutorialTimer=setInterval(function(){tutorialCountdown--;if(tutorialCountdown>0){drawConveyorTutorial(tutorialCountdown);}else{clearInterval(tutorialTimer);tutorialTimer=0;launchConveyor();}},1000);
+        }else{launchConveyor();}
+      } else if(selectedLab==='safe'){state=newSafe();state.running=true;state.started=now;makeSafeControls();drawSafe();$('lab-start').textContent='진행 중';}
     }
     function keydown(e){if(current!=='lab'||!state)return;if(selectedLab==='conveyor'){var m={a:0,s:1,d:2};if(m[e.key.toLowerCase()]!==undefined){e.preventDefault();sortConveyor(m[e.key.toLowerCase()]);}}else if(selectedLab==='traffic'&&e.code==='Space'){e.preventDefault();trafficRelease(state.signal==='NS'?'EW':'NS');}else if(selectedLab==='safe'){if(/^[0-9]$/.test(e.key)){if(state.input.length<3){state.input+=e.key;drawSafe();}}else if(e.key==='Backspace'){state.input=state.input.slice(0,-1);drawSafe();}else if(e.key==='Enter')unlockSafe();}}
     function clickCanvas(e){if(!state||!state.running)return;if(selectedLab==='circuit')clickCircuit(e);else if(selectedLab==='blocks')clickBlocks(e);}
     canvas.addEventListener('click',clickCanvas);window.addEventListener('keydown',keydown);
     $('lab-start').addEventListener('click',begin);$('lab-reset').addEventListener('click',reset);
-    function stop(){stopLoop();}
+    function stop(){stopLoop();if(tutorialTimer){clearInterval(tutorialTimer);tutorialTimer=0;}tutorialCountdown=0;}
     return {show:show,stop:stop};
   })();
 
